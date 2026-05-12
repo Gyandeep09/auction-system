@@ -106,7 +106,12 @@
             width: 100%; height: 100%;
             background: rgba(0,0,0,0.4);
             z-index: 1;
+            pointer-events: none;
             }
+
+        .auth-container {
+            position: relative;
+        }
 
         .auth-card {
             position: relative;
@@ -1590,13 +1595,20 @@ if (uploadBox) {
         // Bidding functions
         function placeBid() {
             const bidAmount = document.getElementById('bid-amount').value;
-            if (bidAmount && parseFloat(bidAmount) > 0) {
-                showNotification(`Bid of ${bidAmount} placed successfully!`);
-                document.getElementById('bid-amount').value = '';
-                // Update the current bid display
-                document.getElementById('detail-current-bid').textContent = `${bidAmount}`;
-                document.getElementById('bid-amount').min = parseFloat(bidAmount) + 1;
+            const minBid = parseFloat(document.getElementById('bid-amount').min) || 0;
+            if (!bidAmount || parseFloat(bidAmount) <= 0) {
+                showNotification('Please enter a valid bid amount');
+                return;
             }
+            if (parseFloat(bidAmount) < minBid) {
+                showNotification(`Bid must be at least $${minBid}`);
+                return;
+            }
+            showNotification(`Bid of $${bidAmount} placed successfully!`);
+            document.getElementById('bid-amount').value = '';
+            document.getElementById('detail-current-bid').textContent = `$${bidAmount}`;
+            document.getElementById('bid-amount').min = parseFloat(bidAmount) + 1;
+            document.getElementById('bid-amount').placeholder = `Minimum bid: $${parseFloat(bidAmount) + 1}`;
         }
 
         // Favorites functions
@@ -1765,9 +1777,9 @@ function handleSellItem(e) {
         document.addEventListener('DOMContentLoaded', init);
 
         // Make logo clickable to return home
-        document.querySelector('.navbar .logo').addEventListener('click', function(e) {
+        document.querySelector('.navbar a').addEventListener('click', function(e) {
             e.preventDefault();
-            showPage('home');
+            if (currentUser) showPage('home');
         });
         
         // Update timers every minute
